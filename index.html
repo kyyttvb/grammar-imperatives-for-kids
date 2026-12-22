@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imperatives Adventure! — Grammar Lesson</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-a: #EEF2FF;
+      --bg-b: #FFF1F2;
+      --bg-c: #ECFEFF;
+      --surface: #FFFFFF;
+      --text: #1E1B4B;
+      --muted: #64748B;
+      --indigo: #4F46E5;
+      --indigo-dark: #3730A3;
+      --coral: #FF6B6B;
+      --coral-dark: #DC2626;
+      --yellow: #FBBF24;
+      --mint: #10B981;
+      --mint-bg: #ECFDF5;
+      --sky: #0EA5E9;
+      --err: #EF4444;
+      --err-bg: #FEF2F2;
+      --border: #E2E8F0;
+      --shadow: 0 18px 40px -15px rgba(79, 70, 229, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Soft floating background shapes */
+    .bg-blob {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(55px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBlob 10s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 290px; height: 290px; background: #A5B4FC; top: -70px; left: -60px; }
+    .blob-2 { width: 260px; height: 260px; background: #FDA4AF; bottom: -50px; right: -40px; animation-delay: -3s; }
+    .blob-3 { width: 220px; height: 220px; background: #6EE7B7; top: 44%; right: 10%; animation-delay: -6s; }
+
+    @keyframes floatBlob {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(20px, -24px) scale(1.08); }
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 24px 8px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .step-badge {
+      background: var(--surface);
+      border: 2px solid #E0E7FF;
+      color: var(--indigo);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 2px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--indigo), var(--sky), var(--mint));
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+      animation: shine 2.2s infinite;
+    }
+
+    @keyframes shine {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    .score-pill {
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px solid #FDE68A;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .score-pill.bump { transform: scale(1.18); }
+
+    .sound-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .sound-btn:hover { transform: scale(1.1); border-color: var(--indigo); }
+
+    /* Pop-up toast */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translate(-50%, -20px) scale(0.9);
+      background: var(--indigo);
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .toast.ok { background: var(--mint); }
+    .toast.err { background: var(--coral); }
+
+    /* Main stage */
+    main {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px 18px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 920px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 2px solid #FFFFFF;
+      border-radius: 28px;
+      padding: 34px 38px;
+      box-shadow: var(--shadow);
+    }
+
+    .slide.active {
+      display: block;
+      animation: slidePop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slidePop {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: var(--indigo);
+      margin-bottom: 12px;
+    }
+    .eyebrow.coral { background: #FFF1F2; color: #E11D48; }
+    .eyebrow.mint { background: #D1FAE5; color: #047857; }
+    .eyebrow.sky { background: #E0F2FE; color: #0284C7; }
+    .eyebrow.yellow { background: #FEF3C7; color: #B45309; }
+
+    h1 {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--indigo), var(--coral));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 30px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    /* Slide 1: Comic dialogue */
+    .dialogue-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 18px 0 26px;
+    }
+
+    .comic-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      animation: popBubble 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .comic-row.right { flex-direction: row-reverse; animation-delay: 0.25s; }
+
+    @keyframes popBubble {
+      from { opacity: 0; transform: translateY(14px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .avatar-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.18);
+      overflow: hidden;
+      background: #E0E7FF;
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+    .avatar-circle.mom { background: #FFE4E6; animation-delay: -1.4s; }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #F8FAFC;
+      border: 3px solid #E0E7FF;
+      border-radius: 24px;
+      padding: 18px 24px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.08);
+      max-width: 560px;
+    }
+
+    .speech-bubble.mom-bubble {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      box-shadow: 0 8px 18px rgba(244, 63, 94, 0.1);
+    }
+
+    .speaker-tag {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+    .mom-bubble .speaker-tag { color: #E11D48; }
+
+    .cmd-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--yellow), #F59E0B);
+      color: #78350F;
+      padding: 2px 12px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #D97706;
+      animation: wiggleBadge 2.2s ease-in-out infinite;
+    }
+
+    @keyframes wiggleBadge {
+      0%, 80%, 100% { transform: rotate(0deg) scale(1); }
+      85% { transform: rotate(-3deg) scale(1.06); }
+      92% { transform: rotate(3deg) scale(1.06); }
+    }
+
+    .intro-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .mini-tip {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #FDE68A;
+      font-weight: 800;
+      font-size: 14.5px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      max-width: 600px;
+    }
+
+    /* Slide 2: Uses Grid */
+    .uses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .use-card {
+      border-radius: 22px;
+      padding: 20px;
+      border: 2px solid transparent;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .use-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06); }
+    .use-1 { background: #EEF2FF; border-color: #C7D2FE; }
+    .use-2 { background: #FFF1F2; border-color: #FECDD3; }
+    .use-3 { background: #ECFDF5; border-color: #A7F3D0; }
+
+    .use-icon { font-size: 34px; margin-bottom: 10px; display: inline-block; }
+    .use-title { font-size: 20px; font-weight: 900; margin-bottom: 10px; }
+    .use-examples { display: flex; flex-direction: column; gap: 8px; }
+    .chip {
+      background: #FFFFFF;
+      border: 2px solid rgba(0, 0, 0, 0.06);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Formula & Examples (Slides 3, 4, 5) */
+    .formula-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 20px;
+      border-radius: 22px;
+      background: #ECFDF5;
+      border: 3px dashed #10B981;
+      margin-bottom: 18px;
+    }
+    .formula-box.neg {
+      background: #FFF1F2;
+      border-color: #FF6B6B;
+    }
+    .formula-box.must {
+      background: #E0F2FE;
+      border-color: #0EA5E9;
+      margin-bottom: 12px;
+    }
+
+    .f-pill {
+      padding: 9px 16px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+    }
+    .f-verb { background: var(--mint); }
+    .f-dont { background: var(--coral); }
+    .f-must { background: var(--sky); }
+    .f-rest { background: var(--indigo); }
+    .f-you { background: #64748B; }
+    .f-plus { font-size: 20px; font-weight: 900; color: var(--muted); }
+
+    .no-you-note {
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #475569;
+      background: #F1F5F9;
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ex-card {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+    }
+    .ex-card:hover { transform: translateY(-3px) scale(1.01); border-color: var(--mint); }
+    .ex-card.neg-ex:hover { border-color: var(--coral); }
+    .ex-card.must-ex:hover { border-color: var(--sky); }
+    .ex-emoji { font-size: 28px; flex-shrink: 0; }
+    .hl-pos { color: #059669; text-decoration: underline wavy #A7F3D0 2px; }
+    .hl-neg { color: #DC2626; text-decoration: underline wavy #FECACA 2px; }
+    .hl-must { color: #0284C7; text-decoration: underline wavy #BAE6FD 2px; }
+
+    /* Must comparison grid */
+    .must-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .must-col {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .must-col.pos-col { border-color: #BAE6FD; background: #F0F9FF; }
+    .must-col.neg-col { border-color: #FECDD3; background: #FFF1F2; }
+
+    .must-col h3 {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .compare-box {
+      background: #FEF3C7;
+      border: 2px solid #FDE68A;
+      color: #92400E;
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* Quiz cards (Slides 6 & 7) */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-card {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 14px 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .q-card.locked-ok {
+      border-color: var(--mint);
+      background: var(--mint-bg);
+      animation: cardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .q-card.locked-err {
+      border-color: var(--err);
+      background: var(--err-bg);
+      animation: cardShake 0.4s ease;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(6px); }
+      66% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+
+    .q-prompt {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .opt-btn {
+      padding: 10px 12px;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 3px 0 #E2E8F0;
+    }
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--indigo);
+      background: #EEF2FF;
+      box-shadow: 0 4px 0 #C7D2FE;
+    }
+    .opt-btn:active:not(:disabled) { transform: translateY(1px); }
+    .opt-btn:disabled { cursor: not-allowed; opacity: 0.65; }
+
+    .opt-btn.chosen-ok {
+      opacity: 1;
+      background: var(--mint);
+      border-color: #059669;
+      box-shadow: 0 2px 0 #059669;
+      color: #FFFFFF;
+    }
+    .opt-btn.chosen-err {
+      opacity: 1;
+      background: var(--err);
+      border-color: #DC2626;
+      box-shadow: 0 2px 0 #DC2626;
+      color: #FFFFFF;
+      text-decoration: line-through;
+    }
+    .opt-btn.reveal-ok {
+      opacity: 1;
+      background: #D1FAE5;
+      border-color: var(--mint);
+      box-shadow: 0 2px 0 #10B981;
+      color: #065F46;
+    }
+
+    .slide-note {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lock-badge {
+      background: #F1F5F9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: #475569;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 26px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 #E2E8F0;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--indigo); }
+    .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #E2E8F0; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), #6366F1);
+      border-color: var(--indigo-dark);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--indigo-dark);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 7px 0 var(--indigo-dark); }
+
+    /* Final slide */
+    .result-wrap { text-align: center; padding: 10px 0; }
+    .stars-row { font-size: 46px; margin: 8px 0; letter-spacing: 6px; }
+    .big-score {
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--indigo), var(--sky), var(--mint));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0 26px;
+    }
+    .stat-card {
+      border-radius: 20px;
+      padding: 16px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+    }
+    .stat-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 26px; font-weight: 900; color: var(--text); }
+
+    @media (max-width: 720px) {
+      .slide { padding: 22px 18px; border-radius: 22px; }
+      .uses-grid, .examples-grid, .must-columns, .options-row, .stats-grid { grid-template-columns: 1fr; }
+      .avatar-circle { width: 82px; height: 82px; }
+      .speech-bubble { font-size: 17px; padding: 14px 18px; }
+      h1 { font-size: 30px; }
+      h2 { font-size: 23px; }
+      header { padding: 14px 16px 6px; gap: 8px; }
+      .step-badge, .score-pill { font-size: 12px; padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="toast" id="toast">Awesome!</div>
+
+  <header>
+    <span class="step-badge" id="slideCounter">Slide 1 / 8</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="score-pill" id="scorePill">⭐ 0 / 10</span>
+    <button class="sound-btn" id="soundToggle" title="Toggle sound" onclick="toggleSound()">🔊</button>
+  </header>
+
+  <main>
+    <!-- Slide 1: Intro Dialogue (Son & Mom) -->
+    <section class="slide active" id="slide-0">
+      <div class="eyebrow">Grammar Story • Imperatives</div>
+      <h1>Imperatives Adventure!</h1>
+      <p class="subtitle">Read this quick morning chat between Son and Mom!</p>
+
+      <div class="dialogue-stage">
+        <!-- Son -->
+        <div class="comic-row">
+          <div class="avatar-circle">
+            <img src="son.jpeg" alt="Son portrait">
+          </div>
+          <div class="speech-bubble">
+            <span class="speaker-tag">👦 Son</span>
+            “Mom, how do I get to school today?”
+          </div>
+        </div>
+
+        <!-- Mom -->
+        <div class="comic-row right">
+          <div class="avatar-circle mom">
+            <img src="mom.jpeg" alt="Mom portrait">
+          </div>
+          <div class="speech-bubble mom-bubble">
+            <span class="speaker-tag">👩 Mom</span>
+            “<span class="cmd-badge">Take</span> a bus! 🚌”
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-cta">
+        <div class="mini-tip">💡 Look at the word <strong>Take</strong>! Mom is telling him what to do. That's an <strong>IMPERATIVE</strong>!</div>
+        <button class="btn btn-primary" onclick="goSlide(1)">Let's learn! 🚀</button>
+      </div>
+    </section>
+
+    <!-- Slide 2: When we use imperatives -->
+    <section class="slide" id="slide-1">
+      <div class="eyebrow sky">Big Idea</div>
+      <h2>When do we use imperatives? 🤔</h2>
+      <p class="subtitle">We use imperatives to tell someone what to do in the city!</p>
+
+      <div class="uses-grid">
+        <div class="use-card use-1">
+          <div class="use-icon">🧭</div>
+          <div class="use-title">Directions in the city</div>
+          <div class="use-examples">
+            <span class="chip">Turn left at the pharmacy.</span>
+            <span class="chip">Go straight past the shop.</span>
+          </div>
+        </div>
+        <div class="use-card use-2">
+          <div class="use-icon">🛑</div>
+          <div class="use-title">Orders / Rules</div>
+          <div class="use-examples">
+            <span class="chip">Stop at the red light!</span>
+            <span class="chip">Don't run near the bus stop!</span>
+          </div>
+        </div>
+        <div class="use-card use-3">
+          <div class="use-icon">💡</div>
+          <div class="use-title">Friendly advice</div>
+          <div class="use-examples">
+            <span class="chip">Take a bus!</span>
+            <span class="chip">Use the map to find the park.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Positive Imperatives -->
+    <section class="slide" id="slide-2">
+      <div class="eyebrow mint">Rule 1 • Do It! ✅</div>
+      <h2>Positive Imperatives</h2>
+      <p class="subtitle">Start straight with the action verb. Short, clear, and easy!</p>
+
+      <div style="text-align:center;">
+        <div class="formula-box">
+          <span class="f-pill f-verb">Verb</span>
+          <span class="f-plus">+</span>
+          <span class="f-pill f-rest">rest</span>
+        </div>
+        <div class="no-you-note">🚫 No <strong>"you"</strong> needed! Just say <em>"Turn right."</em></div>
+      </div>
+
+      <div class="examples-grid">
+        <div class="ex-card"><span class="ex-emoji">⬆️</span><span><span class="hl-pos">Go straight.</span></span></div>
+        <div class="ex-card"><span class="ex-emoji">➡️</span><span><span class="hl-pos">Turn right.</span></span></div>
+        <div class="ex-card"><span class="ex-emoji">🚸</span><span><span class="hl-pos">Cross</span> the street.</span></div>
+        <div class="ex-card"><span class="ex-emoji">🏛️</span><span><span class="hl-pos">Go past</span> the museum.</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Negative Imperatives -->
+    <section class="slide" id="slide-3">
+      <div class="eyebrow coral">Rule 2 • Don't Do It! 🚫</div>
+      <h2>Negative Imperatives</h2>
+      <p class="subtitle">Put <strong>Don't</strong> in front of the verb to say NO.</p>
+
+      <div style="text-align:center;">
+        <div class="formula-box neg">
+          <span class="f-pill f-dont">Don't</span>
+          <span class="f-plus">+</span>
+          <span class="f-pill f-verb">Verb</span>
+          <span class="f-plus">+</span>
+          <span class="f-pill f-rest">rest</span>
+        </div>
+        <div class="no-you-note">🛡️ Great for safety warnings around town!</div>
+      </div>
+
+      <div class="examples-grid">
+        <div class="ex-card neg-ex"><span class="ex-emoji">🏃‍♂️</span><span><span class="hl-neg">Don't run!</span></span></div>
+        <div class="ex-card neg-ex"><span class="ex-emoji">🚦</span><span><span class="hl-neg">Don't cross</span> here.</span></div>
+        <div class="ex-card neg-ex"><span class="ex-emoji">🎫</span><span><span class="hl-neg">Don't forget</span> your bus ticket.</span></div>
+        <div class="ex-card neg-ex"><span class="ex-emoji">📚</span><span><span class="hl-neg">Don't shout</span> in the library.</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Rules with MUST / MUSTN'T -->
+    <section class="slide" id="slide-4">
+      <div class="eyebrow sky">Rule 3 • Strong City Rules! 🚦</div>
+      <h2>Rules with MUST / MUSTN'T</h2>
+      <p class="subtitle">Use <strong>must</strong> for strong rules and obligations. Use <strong>mustn't</strong> (must not) for things that are strictly forbidden!</p>
+
+      <div class="must-columns">
+        <div class="must-col pos-col">
+          <h3>✅ Strong Rule (MUST)</h3>
+          <div class="formula-box must" style="padding:12px;">
+            <span class="f-pill f-you" style="font-size:15px;">You</span>
+            <span class="f-plus">+</span>
+            <span class="f-pill f-must" style="font-size:15px;">MUST</span>
+            <span class="f-plus">+</span>
+            <span class="f-pill f-verb" style="font-size:15px;">Verb</span>
+          </div>
+          <div class="use-examples">
+            <span class="chip">🚦 You <span class="hl-must">must stop</span> at the red light.</span>
+            <span class="chip">👀 You <span class="hl-must">must look</span> left and right.</span>
+          </div>
+        </div>
+
+        <div class="must-col neg-col">
+          <h3>🚫 Forbidden (MUSTN'T)</h3>
+          <div class="formula-box neg" style="padding:12px; margin-bottom:12px;">
+            <span class="f-pill f-you" style="font-size:15px;">You</span>
+            <span class="f-plus">+</span>
+            <span class="f-pill f-dont" style="font-size:15px;">MUSTN'T</span>
+            <span class="f-plus">+</span>
+            <span class="f-pill f-verb" style="font-size:15px;">Verb</span>
+          </div>
+          <div class="use-examples">
+            <span class="chip">🏃 You <span class="hl-neg">mustn't run</span> across the road.</span>
+            <span class="chip">🛍️ You <span class="hl-neg">mustn't play</span> on the High Street.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-box">
+        💡 <strong>Compare:</strong> Imperative <strong>"Stop!"</strong> and <strong>"You must stop!"</strong> both give rules!
+      </div>
+    </section>
+
+    <!-- Slide 6: Practice Round 1 - Imperatives -->
+    <section class="slide" id="slide-5">
+      <div class="eyebrow yellow">Practice Round 1 • Imperatives</div>
+      <h2>Pick the right direction or rule! 🧭</h2>
+      <p class="subtitle">Choose carefully — once you tap an answer, it locks forever!</p>
+      <div class="quiz-list" id="quiz-5"></div>
+      <div class="slide-note">
+        <span id="note-5">Done: 0 / 5</span>
+        <span class="lock-badge">🔒 Answers lock on tap</span>
+      </div>
+    </section>
+
+    <!-- Slide 7: Practice Round 2 - Must & Imperatives -->
+    <section class="slide" id="slide-6">
+      <div class="eyebrow sky">Practice Round 2 • Must & Imperatives</div>
+      <h2>Master the city rules! 🚦</h2>
+      <p class="subtitle">Pick the best option using <strong>must</strong>, <strong>mustn't</strong>, or an imperative.</p>
+      <div class="quiz-list" id="quiz-6"></div>
+      <div class="slide-note">
+        <span id="note-6">Done: 0 / 5</span>
+        <span class="lock-badge">🔒 Answers lock on tap</span>
+      </div>
+    </section>
+
+    <!-- Slide 8: Results -->
+    <section class="slide" id="slide-7">
+      <div class="result-wrap">
+        <div class="eyebrow mint">Lesson Complete!</div>
+        <h2 id="finalHeadline">You did awesome! 🎉</h2>
+        <div class="stars-row" id="starsRow">⭐⭐⭐</div>
+        <div class="big-score"><span id="finalScore">0</span> / 10</div>
+        <p class="subtitle" id="resultMessage">You can give directions and follow city rules like a pro!</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Accuracy</div>
+            <div class="stat-val" id="statAccuracy">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-val" id="statAnswered">0 / 10</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Badge</div>
+            <div class="stat-val" id="statBadge">City Guide</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="replayLesson()">Replay from Start 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="btn" id="prevBtn" onclick="goSlide(currentSlide - 1)" disabled>← Back</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="goSlide(currentSlide + 1)">Next →</button>
+  </footer>
+
+  <script>
+    const quizData = {
+      5: [
+        { q: "💊 To find the pharmacy: ___ left at the corner.", opts: ["Turn", "Don't turn", "Turning"], ans: 0 },
+        { q: "🚦 There's a red light! ___ the street now.", opts: ["Cross", "Don't cross", "You cross"], ans: 1 },
+        { q: "🚌 The bus is leaving soon! ___ your ticket.", opts: ["Don't forget", "Forgetting", "Not forget"], ans: 0 },
+        { q: "🏛️ To get to the park: ___ straight past the museum.", opts: ["Go", "Goes", "Going"], ans: 0 },
+        { q: "🛑 Cars are coming fast! ___ near the bus stop.", opts: ["Run", "Don't run", "You run"], ans: 1 }
+      ],
+      6: [
+        { q: "🚦 It's a strong rule: You ___ stop at the red light.", opts: ["must", "mustn't", "don't"], ans: 0 },
+        { q: "🛣️ Safety first! You ___ run across the road.", opts: ["must", "mustn't", "take"], ans: 1 },
+        { q: "👀 Before you cross: ___ left and right!", opts: ["Look", "Mustn't look", "Don't look"], ans: 0 },
+        { q: "🛍️ Dangerous! You ___ play on the High Street.", opts: ["must", "mustn't", "go"], ans: 1 },
+        { q: "🚌 Morning tip from Mom: ___ a bus to school!", opts: ["Must", "Don't take", "Take"], ans: 2 }
+      ]
+    };
+
+    const goodWords = ["Awesome! 🎉", "Spot on! ⚡", "Great job! 🌟", "Boom! ✨"];
+    const tryWords = ["Nice try! 💪", "Almost there!", "Keep going! 👍"];
+
+    const totalQuestions = 10;
+    const totalSlides = 8;
+    let currentSlide = 0;
+    let score = 0;
+    let answeredCount = 0;
+    let soundOn = true;
+    let answeredPerSlide = { 5: 0, 6: 0 };
+    let lockedMap = {};
+
+    /* Synthesized Web Audio chimes */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+    }
+
+    /* Confetti animation */
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    const confettiColors = ['#4F46E5', '#FF6B6B', '#FBBF24', '#10B981', '#0EA5E9', '#EC4899'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstConfetti(x, y, count = 26) {
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 1.15) * 8,
+          size: Math.random() * 7 + 4,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.life > 0.02);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.rot += p.vrot;
+        p.life -= 0.018;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    let toastTimer = null;
+    function showToast(text, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1150);
+    }
+
+    function renderQuizzes() {
+      Object.keys(quizData).forEach((slideIdx) => {
+        const container = document.getElementById(`quiz-${slideIdx}`);
+        container.innerHTML = '';
+        quizData[slideIdx].forEach((item, qIdx) => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.id = `card-${slideIdx}-${qIdx}`;
+
+          const prompt = document.createElement('div');
+          prompt.className = 'q-prompt';
+          prompt.innerHTML = `<span>${item.q}</span><span id="status-${slideIdx}-${qIdx}"></span>`;
+
+          const row = document.createElement('div');
+          row.className = 'options-row';
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            btn.onclick = (e) => selectAnswer(Number(slideIdx), qIdx, oIdx, e);
+            row.appendChild(btn);
+          });
+
+          card.appendChild(prompt);
+          card.appendChild(row);
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function selectAnswer(slideIdx, qIdx, chosenIdx, event) {
+      const key = `${slideIdx}-${qIdx}`;
+      if (lockedMap[key]) return; // Permanently locked
+      lockedMap[key] = true;
+
+      const item = quizData[slideIdx][qIdx];
+      const isCorrect = chosenIdx === item.ans;
+      const card = document.getElementById(`card-${slideIdx}-${qIdx}`);
+      const status = document.getElementById(`status-${slideIdx}-${qIdx}`);
+      const buttons = card.querySelectorAll('.opt-btn');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === chosenIdx) {
+          btn.classList.add(isCorrect ? 'chosen-ok' : 'chosen-err');
+        } else if (!isCorrect && idx === item.ans) {
+          btn.classList.add('reveal-ok');
+        }
+      });
+
+      card.classList.add(isCorrect ? 'locked-ok' : 'locked-err');
+      status.textContent = isCorrect ? '✅' : '❌';
+
+      answeredCount++;
+      answeredPerSlide[slideIdx]++;
+
+      if (isCorrect) {
+        score++;
+        playTone('ok');
+        showToast(goodWords[Math.floor(Math.random() * goodWords.length)], 'ok');
+        const rect = event.target.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+        const pill = document.getElementById('scorePill');
+        pill.classList.add('bump');
+        setTimeout(() => pill.classList.remove('bump'), 250);
+      } else {
+        playTone('err');
+        showToast(tryWords[Math.floor(Math.random() * tryWords.length)], 'err');
+      }
+
+      document.getElementById(`note-${slideIdx}`).textContent =
+        `Done: ${answeredPerSlide[slideIdx]} / ${quizData[slideIdx].length}`;
+      updateHeader();
+      updateNextState();
+      updateSummary();
+    }
+
+    function updateHeader() {
+      document.getElementById('scorePill').textContent = `⭐ ${score} / ${totalQuestions}`;
+      document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+      const pct = (currentSlide / (totalSlides - 1)) * 100;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function updateNextState() {
+      const nextBtn = document.getElementById('nextBtn');
+      if (currentSlide === totalSlides - 1) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'Finished 🎉';
+      } else if (currentSlide === 5 || currentSlide === 6) {
+        const total = quizData[currentSlide].length;
+        const done = answeredPerSlide[currentSlide];
+        nextBtn.disabled = done < total;
+        nextBtn.textContent = done < total ? `Finish all (${done}/${total})` : 'Next →';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = 'Next →';
+      }
+    }
+
+    function updateSummary() {
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('statAnswered').textContent = `${answeredCount} / ${totalQuestions}`;
+      const acc = Math.round((score / totalQuestions) * 100);
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+
+      const stars = document.getElementById('starsRow');
+      const headline = document.getElementById('finalHeadline');
+      const msg = document.getElementById('resultMessage');
+      const badge = document.getElementById('statBadge');
+
+      if (score >= 9) {
+        stars.textContent = '⭐⭐⭐';
+        headline.textContent = 'Superstar! 🏆';
+        msg.textContent = 'Amazing! You know imperatives and must/mustn\'t so well.';
+        badge.textContent = 'Master Guide';
+      } else if (score >= 6) {
+        stars.textContent = '⭐⭐☆';
+        headline.textContent = 'Great job! 🎉';
+        msg.textContent = 'Really nice work! You know how to give directions and follow rules.';
+        badge.textContent = 'City Guide';
+      } else {
+        stars.textContent = '⭐☆☆';
+        headline.textContent = 'Awesome try! 💪';
+        msg.textContent = 'Every round builds your confidence. Replay to beat your score!';
+        badge.textContent = 'Explorer';
+      }
+    }
+
+    function goSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+      currentSlide = index;
+      document.getElementById(`slide-${currentSlide}`).classList.add('active');
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      updateHeader();
+      updateNextState();
+      updateSummary();
+
+      if (currentSlide === totalSlides - 1) {
+        burstConfetti(window.innerWidth * 0.3, window.innerHeight * 0.35, 45);
+        burstConfetti(window.innerWidth * 0.7, window.innerHeight * 0.35, 45);
+      }
+    }
+
+    function replayLesson() {
+      score = 0;
+      answeredCount = 0;
+      answeredPerSlide = { 5: 0, 6: 0 };
+      lockedMap = {};
+      document.getElementById('note-5').textContent = 'Done: 0 / 5';
+      document.getElementById('note-6').textContent = 'Done: 0 / 5';
+      renderQuizzes();
+      goSlide(0);
+    }
+
+    window.onload = function () {
+      renderQuizzes();
+      updateHeader();
+      updateNextState();
+      animateConfetti();
+    };
+  </script>
+</body>
+</html>
